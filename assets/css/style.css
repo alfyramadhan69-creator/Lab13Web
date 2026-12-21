@@ -33,3 +33,9 @@ input[type=email], input[type=password] { width: 100%; max-width: 400px; padding
 }
 .nav-btn:hover { text-decoration: underline; }
 .profil th { text-align: left; width: 120px; }
+#keyword { width: 100%; max-width: 400px; padding: 6px; margin-bottom: 8px; }
+#article-list article { border-bottom: 1px solid #e0e0e0; margin-bottom: 8px; }
+#pagination { margin-top: 12px; }
+#pagination button { padding: 6px 12px; margin: 0 4px; cursor: pointer; }
+#pagination button:disabled { cursor: not-allowed; opacity: .5; }
+<link rel="icon" href="data:,">

@@ -185,7 +185,29 @@ class Database
         }
         return false;
     }
-    
+    public function countArticles($like)
+    {
+        $stmt = $this->conn->prepare("SELECT COUNT(*) AS total FROM artikel WHERE judul LIKE ?");
+        $stmt->bind_param("s", $like);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return (int) $row['total'];
+    }
+    public function searchArticles($like, $perPage, $offset)
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, judul, isi FROM artikel
+             WHERE judul LIKE ?
+             ORDER BY id DESC
+             LIMIT ? OFFSET ?"
+        );
+        $stmt->bind_param("sii", $like, $perPage, $offset);
+        $stmt->execute();
+        $items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $items;
+    }
     public function close()
     {
         $this->conn->close();

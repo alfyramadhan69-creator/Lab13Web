@@ -9,7 +9,7 @@ Aplikasi **Data Barang** berbasis PHP OOP dan MySQL dengan struktur modular (fro
 | **Kelas** | I251C |
 | **Program Studi** | Teknik Informatika, Universitas Pelita Bangsa |
 | **Mata Kuliah** | Pemrograman Web |
-| **Praktikum** | 10 - PHP OOP dan Framework Modular · 11 - Autentikasi dan Manajemen Sesi PHP · 12 - Integrasi API dan Web Dinamis |
+| **Praktikum** | 10 - PHP OOP dan Framework Modular · 11 - Autentikasi dan Manajemen Sesi PHP · 12 - Integrasi API dan Web Dinamis · 13 - Testing, Debugging, Evaluasi Performa dan Usability |
 | | |
 > Praktikum 11 dan 12 **melanjutkan project yang sama** (folder `lab10_php_oop`, repository `Lab11Web`). Tidak ada project atau folder aplikasi baru; yang bertambah hanyalah class `Auth`, modul `auth`, `dashboard`, `admin`, dan perubahan pada `Database`, `index.php`, serta `sidebar.php`.
 
@@ -29,6 +29,7 @@ Aplikasi **Data Barang** berbasis PHP OOP dan MySQL dengan struktur modular (fro
 12. [Hasil Pengujian (Screenshot)](#hasil-pengujian-screenshot)
 13. [Pemecahan Masalah](#pemecahan-masalah)
 14. [Catatan Keterbatasan](#catatan-keterbatasan)
+15. [Praktikum 13](#praktikum-13-testing-debugging-performa-dan-usability)
 
 ## Fitur
 
@@ -449,3 +450,239 @@ Screenshot disimpan di `screenshots/praktikum11/` (nama file sesuai tabel).
 | `Table 'artikel' doesn't exist` (500) | Tabel belum dibuat | Jalankan `database/praktikum12_artikel.sql` |
 | 404 pada route auth | Route belum terdaftar / rewrite salah | Periksa whitelist, `RewriteBase`, `mod_rewrite`, `PATH_INFO` |
 | Semua route selain `/` 404 bawaan Apache | `mod_rewrite` / `AllowOverride` belum aktif | Aktifkan di konfigurasi Apache |
+
+---
+
+## Praktikum 13: Testing, Debugging, Performa, dan Usability
+
+**Lingkungan:** Windows 11, Google Chrome 159, Apache 2.4.65, PHP 8.4.27, localhost (XAMPP). Perangkat: Intel Celeron N4500, RAM 8 GB. Tanggal uji: 21 Desember 2026. Semua bukti ada di `screenshots/praktikum13/`.
+
+### Test case
+| ID | Skenario | Hasil aktual | Status | Bukti |
+|---|---|---|---|---|
+| TC-01 | Login valid | Masuk dashboard sebagai Admin Uji | PASS | 14-tc01-login-valid |
+| TC-02 | Password salah | Pesan "Email atau password tidak sesuai." | PASS | 15-tc02-login-salah |
+| TC-03 | Dashboard tanpa login | URL yang diuji salah (`/auth/dashboard/index`), hasil 404 | Belum valid, uji ulang | 16-tc03-tanpa-sesi |
+| TC-04 | Logout lalu Back | Berada di halaman login | PASS | 17-tc04-logout-back |
+| TC-05 | Form kosong | Pesan validasi tidak terlihat di bukti | Belum terbukti, uji ulang | 18-tc05-validasi |
+| TC-06 | Tambah barang | "Uji Barang" muncul, stok 5 | PASS | 19-tc06-create |
+| TC-07 | Ubah stok | Stok menjadi 10 | PASS | 20-tc07-update |
+| TC-08 | Hapus barang | "Uji Barang" hilang dari daftar | PASS | 21-tc08-delete |
+| TC-09 | API berhasil | Status 200, JSON artikel | PASS | 22-tc09-api-ok |
+| TC-10 | API gagal (POST tanpa login) | 401, "Silakan login terlebih dahulu" | PASS | 23-tc10-api-gagal-1, -2 |
+
+### Pagination dan pencarian AJAX
+| ID | Skenario | Hasil aktual | Status | Bukti |
+|---|---|---|---|---|
+| AJ-01 | Halaman pertama | 10 data, total 30 | PASS | 04-aj01-halaman-1 |
+| AJ-02 | Halaman berikutnya | Request `page=2`, data berganti | PASS | 05-aj02-halaman-2 |
+| AJ-03 | Halaman sebelumnya | Tidak ada bukti | Belum dicatat |  |
+| AJ-04 | Pencarian cocok | 1 data ditemukan | PASS | 08-aj04-cari-cocok |
+| AJ-05 | Pencarian tidak cocok | Data tidak ditemukan | PASS | 09-aj05-tidak-cocok |
+| AJ-06 | Cari dari halaman akhir | Tidak ada bukti | Belum dicatat |  |
+| AJ-07 | Input kosong | Tidak ada bukti | Belum dicatat |  |
+| AJ-08 | Request gagal | HTTP 500, "Data gagal dimuat." | PASS | 10-aj08-request-gagal |
+
+`LIMIT/OFFSET` mengambil 10 data per halaman. Fetch API meminta data tanpa memuat ulang halaman. Debounce menunggu jeda ketik 350 ms sebelum mengirim request.
+
+Uji keamanan tampilan: tag HTML dan `<script>` tampil sebagai teks (`13-k05-xss-teks`).
+
+### Debugging
+
+| Temuan | Penyebab | Perbaikan | Sebelum | Sesudah |
+|---|---|---|---|---|
+| Kata kunci `%` menampilkan semua data | `%` dan `_` dibaca sebagai wildcard `LIKE` | Escape karakter di `api/artikel-list.php` | 30 data (`12-k02`) | 0 data (`28-sesudah-persen`) |
+| `page` di luar rentang tidak dibatasi | Tidak ada batas atas halaman | Batasi ke `total_pages` | `page=999` data kosong (`11-k03`) | halaman 3 (`29--sesudah-page999`) |
+
+Regression test: pencarian "optimasi" tetap menampilkan 1 data (`30-regresi`).
+
+### Performa
+
+| Indikator | Daftar Artikel | Dashboard |
+|---|---|---|
+| Jumlah request | 5 | 3 |
+| Transferred | 7,1 kB (favicon dari cache) | 35,8 kB |
+| Resource terbesar | artikel-list.js, 3,4 kB | favicon.ico, 31,2 kB |
+| Request terlama | artikel-list.php, 119 ms | style.css, 52 ms |
+| Lighthouse Performance | 96 | 100 |
+
+Kondisi audit: localhost, jendela Incognito.
+
+**Optimasi:** kompresi gzip pada `api/artikel-list.php` (`ob_start('ob_gzhandler')`).
+
+| Indikator | Sebelum (`31-opt-sebelum`) | Sesudah (`32-opt-sesudah`) |
+|---|---|---|
+| Ukuran artikel-list.php | 1,3 kB | 0,6 kB |
+| Total transferred | 40,7 kB | 40,0 kB |
+| Waktu artikel-list.php | 329 ms | 290 ms |
+
+Selisih waktu berasal dari satu kali pengukuran, sehingga belum tentu akibat gzip.
+
+**Rekomendasi:** ganti atau hilangkan favicon bawaan XAMPP (31,2 kB), dan aktifkan cache untuk aset statis.
+
+### Usability (evaluasi oleh AI)
+
+Metode: *cognitive walkthrough* oleh AI (Claude) berdasarkan kode dan screenshot, diizinkan dosen. Ini **bukan uji dengan responden manusia**, sehingga tidak ada data waktu atau komentar responden.
+
+| Tugas | Perkiraan hasil | Catatan |
+|---|---|---|
+| U-01 Login | Mudah | Menu Login jelas, pesan salah password tampil |
+| U-02 Lihat daftar data | Mudah | Menu "Data Barang" jelas |
+| U-03 Tambah data | Cukup mudah | Format harga tidak dijelaskan; gambar tidak ditandai opsional |
+| U-04 Ubah data | Cukup mudah | Tautan "Ubah" jelas, tetapi tidak ada pesan sukses setelah disimpan |
+| U-05 Logout | Mudah | Tombol Logout ada di bawah menu |
+
+| Aspek (1-5) | Penilaian AI |
+|---|---|
+| Struktur navigasi mudah dipahami | 4 |
+| Label menu dan tombol jelas | 4 |
+| Form mudah diisi dan ada umpan balik | 3 |
+| Tugas bisa selesai tanpa banyak bantuan | 4 |
+| Tampilan konsisten | 4 |
+| Nyaman digunakan | 4 |
+| **Rata-rata** | **3,8** |
+
+Saran: tambahkan pesan sukses setelah simpan atau hapus, petunjuk format harga, label "opsional" pada gambar, dan penanda menu aktif.
+
+### Prioritas temuan
+
+| No | Temuan | Dampak | Prioritas | Rekomendasi |
+|---|---|---|---|---|
+| 1 | Pencarian wildcard | Hasil pencarian salah | Sedang | Sudah diperbaiki |
+| 2 | Halaman di luar rentang | Daftar kosong | Rendah | Sudah diperbaiki |
+| 3 | Tidak ada pesan sukses setelah simpan | Pengguna ragu data tersimpan | Sedang | Tambah notifikasi |
+| 4 | favicon 31,2 kB | Transfer lebih besar | Rendah | Ganti ikon |
+
+### Kesimpulan
+
+Pada bukti yang tersedia, login, CRUD barang, API, dan pencarian berjalan sesuai harapan, dan dua masalah pagination/pencarian sudah diperbaiki. TC-03, TC-05, AJ-03, AJ-06, AJ-07 belum terbukti, dan usability baru dievaluasi oleh AI, sehingga kualitas aplikasi belum dapat disimpulkan menyeluruh.
+
+### Lampiran Screenshot
+
+**01-lingkungan-browser**
+
+![01-lingkungan-browser](screenshots/praktikum13/01-lingkungan-browser.png)
+
+**02-spesifikasi-perangkat**
+
+![02-spesifikasi-perangkat](screenshots/praktikum13/02-spesifikasi-perangkat.png)
+
+**03-data-uji-artikel**
+
+![03-data-uji-artikel](screenshots/praktikum13/03-data-uji-artikel.png)
+
+**04-aj01-halaman-1**
+
+![04-aj01-halaman-1](screenshots/praktikum13/04-aj01-halaman-1.png)
+
+**05-aj02-halaman-2**
+
+![05-aj02-halaman-2](screenshots/praktikum13/05-aj02-halaman-2.png)
+
+**08-aj04-cari-cocok**
+
+![08-aj04-cari-cocok](screenshots/praktikum13/08-aj04-cari-cocok.png)
+
+**09-aj05-tidak-cocok**
+
+![09-aj05-tidak-cocok](screenshots/praktikum13/09-aj05-tidak-cocok.png)
+
+**10-aj08-request-gagal**
+
+![10-aj08-request-gagal](screenshots/praktikum13/10-aj08-request-gagal.png)
+
+**11-k03-page-diluar-rentang**
+
+![11-k03-page-diluar-rentang](screenshots/praktikum13/11-k03-page-diluar-rentang.png)
+
+**11b-k03-page-sangat-besar**
+
+![11b-k03-page-sangat-besar](screenshots/praktikum13/11b-k03-page-sangat-besar.png)
+
+**12-k02-kata-kunci-persen**
+
+![12-k02-kata-kunci-persen](screenshots/praktikum13/12-k02-kata-kunci-persen.png)
+
+**13-k05-xss-teks**
+
+![13-k05-xss-teks](screenshots/praktikum13/13-k05-xss-teks.png)
+
+**14-tc01-login-valid**
+
+![14-tc01-login-valid](screenshots/praktikum13/14-tc01-login-valid.png)
+
+**15-tc02-login-salah**
+
+![15-tc02-login-salah](screenshots/praktikum13/15-tc02-login-salah.png)
+
+**16-tc03-tanpa-sesi**
+
+![16-tc03-tanpa-sesi](screenshots/praktikum13/16-tc03-tanpa-sesi.png)
+
+**17-tc04-logout-back**
+
+![17-tc04-logout-back](screenshots/praktikum13/17-tc04-logout-back.png)
+
+**18-tc05-validasi**
+
+![18-tc05-validasi](screenshots/praktikum13/18-tc05-validasi.png)
+
+**19-tc06-create**
+
+![19-tc06-create](screenshots/praktikum13/19-tc06-create.png)
+
+**20-tc07-update**
+
+![20-tc07-update](screenshots/praktikum13/20-tc07-update.png)
+
+**21-tc08-delete**
+
+![21-tc08-delete](screenshots/praktikum13/21-tc08-delete.png)
+
+**22-tc09-api-ok**
+
+![22-tc09-api-ok](screenshots/praktikum13/22-tc09-api-ok.png)
+
+**23-tc10-api-gagal-1**
+
+![23-tc10-api-gagal-1](screenshots/praktikum13/23-tc10-api-gagal-1.png)
+
+**23-tc10-api-gagal-2**
+
+![23-tc10-api-gagal-2](screenshots/praktikum13/23-tc10-api-gagal-2.png)
+
+**24-perf-network-artikel**
+
+![24-perf-network-artikel](screenshots/praktikum13/24-perf-network-artikel.png)
+
+**25-perf-lighthouse-artikel**
+
+![25-perf-lighthouse-artikel](screenshots/praktikum13/25-perf-lighthouse-artikel.png)
+
+**26-perf-network-dashboard**
+
+![26-perf-network-dashboard](screenshots/praktikum13/26-perf-network-dashboard.png)
+
+**27-perf-lighthouse-dashboard**
+
+![27-perf-lighthouse-dashboard](screenshots/praktikum13/27-perf-lighthouse-dashboard.png)
+
+**28-sesudah-persen**
+
+![28-sesudah-persen](screenshots/praktikum13/28-sesudah-persen.png)
+
+**29--sesudah-page999**
+
+![29--sesudah-page999](screenshots/praktikum13/29--sesudah-page999.png)
+
+**30-regresi**
+
+![30-regresi](screenshots/praktikum13/30-regresi.png)
+
+**31-opt-sebelum**
+
+![31-opt-sebelum](screenshots/praktikum13/31-opt-sebelum.png)
+
+**32-opt-sesudah**
+
+![32-opt-sesudah](screenshots/praktikum13/32-opt-sesudah.png)
