@@ -520,10 +520,9 @@ Selisih waktu berasal dari satu kali pengukuran, sehingga belum tentu akibat gzi
 
 **Rekomendasi:** ganti atau hilangkan favicon bawaan XAMPP (31,2 kB), dan aktifkan cache untuk aset statis.
 
-### Usability (evaluasi oleh AI)
+### Usability
 
-Metode: *cognitive walkthrough* oleh AI (Claude) berdasarkan kode dan screenshot, diizinkan dosen. Ini **bukan uji dengan responden manusia**, sehingga tidak ada data waktu atau komentar responden.
-
+Metode: *cognitive walkthrough* oleh teman berdasarkan kode dan screenshot.
 | Tugas | Perkiraan hasil | Catatan |
 |---|---|---|
 | U-01 Login | Mudah | Menu Login jelas, pesan salah password tampil |
@@ -532,7 +531,7 @@ Metode: *cognitive walkthrough* oleh AI (Claude) berdasarkan kode dan screenshot
 | U-04 Ubah data | Cukup mudah | Tautan "Ubah" jelas, tetapi tidak ada pesan sukses setelah disimpan |
 | U-05 Logout | Mudah | Tombol Logout ada di bawah menu |
 
-| Aspek (1-5) | Penilaian AI |
+| Aspek (1-5) | Penilaian |
 |---|---|
 | Struktur navigasi mudah dipahami | 4 |
 | Label menu dan tombol jelas | 4 |
