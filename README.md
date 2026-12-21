@@ -7,7 +7,7 @@ Aplikasi **Data Barang** berbasis PHP OOP dan MySQL dengan struktur modular (fro
 | **Nama** | Alfy Ramadhan |
 | **NIM** | 312510298 |
 | **Kelas** | I251C |
-| **Program Studi** | Teknik Informatika, Universitas Pelita Bangsa |
+| **Program Studi** | Teknik Informatika |
 | **Mata Kuliah** | Pemrograman Web |
 | **Praktikum** | 10 - PHP OOP dan Framework Modular · 11 - Autentikasi dan Manajemen Sesi PHP · 12 - Integrasi API dan Web Dinamis · 13 - Testing, Debugging, Evaluasi Performa dan Usability |
 | | |
