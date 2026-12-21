@@ -552,10 +552,6 @@ Saran: tambahkan pesan sukses setelah simpan atau hapus, petunjuk format harga, 
 | 3 | Tidak ada pesan sukses setelah simpan | Pengguna ragu data tersimpan | Sedang | Tambah notifikasi |
 | 4 | favicon 31,2 kB | Transfer lebih besar | Rendah | Ganti ikon |
 
-### Kesimpulan
-
-Pada bukti yang tersedia, login, CRUD barang, API, dan pencarian berjalan sesuai harapan, dan dua masalah pagination/pencarian sudah diperbaiki. TC-03, TC-05, AJ-03, AJ-06, AJ-07 belum terbukti, dan usability baru dievaluasi oleh AI, sehingga kualitas aplikasi belum dapat disimpulkan menyeluruh.
-
 ### Lampiran Screenshot
 
 **01-lingkungan-browser**
